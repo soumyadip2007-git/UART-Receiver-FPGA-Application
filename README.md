@@ -74,19 +74,6 @@ The file `tb_uart_rx_top.v` simulates the UART receiver by generating a 9600-bau
 
 The testbench sends ASCII `A`, whose hexadecimal value is `8'h41` and decimal value is `65`. It also includes a preceding test frame with different data bits.
 
-### Run using Icarus Verilog
-
-Open a terminal in the project directory and execute:
-
-```bash
-iverilog -g2012 -s tb_uart_rx_top -o test.vvp tb_uart_rx_top.v uart_rx_ctrl.v uart_rx_top_seven_segment.v seven_segment_ascii.v
-vvp test.vvp
-```
-
-The testbench displays the received byte and reports whether the comparison against `8'h41` passes.
-
-**Note:** The testbench currently contains two test frames. The first frame does not transmit ASCII `A`; only the second frame is intended to send `8'h41`. The simulation result depends on the receiver's reset polarity, sampling logic and timing.
-
 ### View waveforms (optional)
 
 To generate a VCD waveform, add the following inside the testbench's `initial` block:
