@@ -1,6 +1,6 @@
 # UART Receiver on Basys 3 FPGA
 
-A UART receiver implemented in Verilog HDL for the **Digilent Basys 3 FPGA board**. The project receives ASCII data from a computer through the USB-UART interface, displays the received byte on LEDs, and shows its decimal ASCII value on the four-digit seven-segment display.
+A UART receiver implemented in Verilog HDL for the **Digilent Basys 3 FPGA board**. The project receives ASCII data from a computer through the USB-UART interface, displays the received byte on LEDs, and shows its decimal ASCII value on the four-digit seven-segment display. It also includes a Verilog testbench for simulating UART reception.
 
 ## Features
 
@@ -12,14 +12,16 @@ A UART receiver implemented in Verilog HDL for the **Digilent Basys 3 FPGA board
 - Error indication for an invalid stop bit.
 - Four-digit multiplexed seven-segment display.
 - Python-based serial communication using `pyserial`.
+- Verilog testbench for simulation and basic verification.
 
 ## Hardware and Software Requirements
 
 - Digilent Basys 3 FPGA board
 - Xilinx Vivado Design Suite
 - USB cable for FPGA programming and UART communication
-- Python 3
-- `pyserial` Python package
+- Python 3 and `pyserial`
+- Icarus Verilog for simulation
+- GTKWave (optional, for waveform viewing)
 
 ## Project Structure
 
@@ -30,6 +32,7 @@ A UART receiver implemented in Verilog HDL for the **Digilent Basys 3 FPGA board
 | `seven_segment_ascii.v` | Decimal conversion and seven-segment display multiplexing |
 | `Basys-3-Master.xdc` | FPGA pin constraints |
 | `uart_receiver.py` | Python script for sending ASCII data over UART |
+| `tb_uart_rx_top.v` | Testbench for simulating UART reception |
 
 ## Working Principle
 
@@ -38,7 +41,7 @@ A UART receiver implemented in Verilog HDL for the **Digilent Basys 3 FPGA board
 3. The receiver synchronizes the incoming signal and detects the UART start bit.
 4. The FSM samples the eight data bits and checks the stop bit.
 5. When a valid byte is received, the receiver produces a `data_ready` pulse.
-6. The top-level module updates the stored byte and the LED outputs.
+6. The top-level module updates the stored byte and LED outputs.
 7. The seven-segment module converts the received byte into its unsigned decimal value and displays it.
 
 ## LED Indications
@@ -56,8 +59,6 @@ The valid-byte counter wraps around after reaching 63.
 
 The display shows the **decimal ASCII value** of the most recently received byte.
 
-Examples:
-
 | Character sent | ASCII decimal value displayed |
 |---|---:|
 | `A` | 65 |
@@ -67,18 +68,42 @@ Examples:
 
 When multiple characters are transmitted, the display updates for each received byte and ultimately shows the value of the last byte received.
 
-## UART Configuration
+## Simulation Using the Testbench
 
-| Parameter | Value |
-|---|---|
-| Baud rate | 9600 |
-| Data bits | 8 |
-| Parity | None |
-| Stop bits | 1 |
-| Frame format | 8-N-1 |
-| FPGA clock | 100 MHz |
+The file `tb_uart_rx_top.v` simulates the UART receiver by generating a 9600-baud serial signal. It sends test data to the receiver and checks the received byte using the LED output.
 
-UART data bits are transmitted least-significant bit first.
+The testbench sends ASCII `A`, whose hexadecimal value is `8'h41` and decimal value is `65`. It also includes a preceding test frame with different data bits.
+
+### Run using Icarus Verilog
+
+Open a terminal in the project directory and execute:
+
+```bash
+iverilog -g2012 -s tb_uart_rx_top -o test.vvp tb_uart_rx_top.v uart_rx_ctrl.v uart_rx_top_seven_segment.v seven_segment_ascii.v
+vvp test.vvp
+```
+
+The testbench displays the received byte and reports whether the comparison against `8'h41` passes.
+
+**Note:** The testbench currently contains two test frames. The first frame does not transmit ASCII `A`; only the second frame is intended to send `8'h41`. The simulation result depends on the receiver's reset polarity, sampling logic and timing.
+
+### View waveforms (optional)
+
+To generate a VCD waveform, add the following inside the testbench's `initial` block:
+
+```verilog
+$dumpfile("uart_rx.vcd");
+$dumpvars(0, tb_uart_rx_top);
+```
+
+Then run:
+
+```bash
+vvp test.vvp
+gtkwave uart_rx.vcd
+```
+
+Waveforms can help inspect the serial input, clock, reset and received LED data.
 
 ## Implementation in Vivado
 
@@ -93,7 +118,7 @@ UART data bits are transmitted least-significant bit first.
 6. Generate the bitstream.
 7. Program the Basys 3 board.
 
-Ensure that the XDC port names match the top-level module.
+The testbench is for simulation and should not be selected as the FPGA synthesis top module.
 
 ## Python UART Sender
 
@@ -134,6 +159,7 @@ The Python script transmits ASCII data but does not receive responses from the F
 - The display shows decimal ASCII values rather than character glyphs.
 - The Python script supports transmission only.
 - The byte counter is six bits wide and wraps around after 63.
+- The testbench performs basic simulation checks; it is not an exhaustive verification environment.
 
 ## Future Improvements
 
@@ -141,10 +167,11 @@ The Python script transmits ASCII data but does not receive responses from the F
 - Add hexadecimal display mode.
 - Implement configurable parity support.
 - Improve error reporting and status indications.
+- Expand the testbench to verify multiple characters, invalid stop bits and reset behavior.
 
 ## Author
 
-- Soumyadip Mallick
+- **Soumyadip Mallick**
 - Bachelor of Technology, 2029
 - Electronics and Communication Engineering
 - Indian Institute of Technology Bhubaneswar
