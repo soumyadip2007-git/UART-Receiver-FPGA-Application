@@ -1,5 +1,3 @@
-# UART-Receiver-FPGA-Application
-This the Github Repository of UART Receiver project with application on FPGA using Python Serial Terminal
 # UART Receiver on Basys 3 FPGA
 
 A UART receiver implemented in Verilog HDL for the **Digilent Basys 3 FPGA board**. The project receives ASCII data from a computer through the USB-UART interface, displays the received byte on LEDs, and shows its decimal ASCII value on the four-digit seven-segment display.
@@ -139,13 +137,14 @@ The Python script transmits ASCII data but does not receive responses from the F
 
 ## Future Improvements
 
-- Add UART transmission from the FPGA to the computer.
 - Implement a receive FIFO for buffering multiple bytes.
 - Add hexadecimal display mode.
-- Add comprehensive simulation testbenches.
 - Implement configurable parity support.
 - Improve error reporting and status indications.
 
 ## Author
 
-Developed as a Verilog HDL and FPGA-based digital design project using the Digilent Basys 3 board.
+Soumyadip Mallick
+Bachelor of Technology, 2029
+Electronics and Communication Engineering
+Indian Institute of Technology Bhubaneswar
