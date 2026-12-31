@@ -144,7 +144,7 @@ The Python script transmits ASCII data but does not receive responses from the F
 
 ## Author
 
-Soumyadip Mallick
-Bachelor of Technology, 2029
-Electronics and Communication Engineering
-Indian Institute of Technology Bhubaneswar
+- Soumyadip Mallick
+- Bachelor of Technology, 2029
+- Electronics and Communication Engineering
+- Indian Institute of Technology Bhubaneswar
